@@ -1,0 +1,8 @@
+AFRO MUSIC odio — version Apple corrigée
+
+Cette version utilise le paramètre callback de l'API iTunes Search pour les requêtes cross-site.
+Pour l'installer : décompresse ce ZIP puis envoie le dossier AFRO_MUSIC_odio sur Netlify (déploiement manuel).
+Ensuite, ouvre l'adresse publique Netlify qui commence par https:// et teste une recherche.
+
+Le site propose des pochettes, des résultats, les aperçus disponibles et des liens vers Apple Music.
+Les aperçus Apple sont promotionnels et ne sont pas des chansons complètes. Aucun téléchargement de musique n'est proposé.

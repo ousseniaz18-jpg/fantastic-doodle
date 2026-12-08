@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091d"><title>AFRO MUSIC odio</title>
+<style>
+:root{--bg:#10091d;--panel:#1b1230;--panel2:#24183a;--purple:#a855f7;--pink:#d946ef;--muted:#b9accb;--line:#38284d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#32134c 0,transparent 34%),var(--bg);color:#fff;font:16px/1.5 system-ui,sans-serif}
+header{padding:22px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;border-bottom:1px solid #ffffff14}
+.brand{font-weight:900;font-size:21px}.brand span{color:#c45bff}.tag,.small{color:var(--muted);font-size:13px}
+main{max-width:1120px;margin:auto;padding:28px 20px 150px}.hero{padding:26px 0 30px}.eyebrow{color:#d78cff;letter-spacing:2px;font-size:12px;font-weight:800}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.06;margin:10px 0 12px}.hero p{color:var(--muted);max-width:650px}
+section{margin-top:34px}h2{font-size:25px;margin:0 0 16px}.artist-grid,.track-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.artist,.track{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.artist img{width:100%;aspect-ratio:1;object-fit:cover;background:#2a1b3d;display:block}.artist div{padding:11px}.artist strong{display:block;font-size:14px}
+.searchbox{display:flex;gap:10px;flex-wrap:wrap}.searchbox input{flex:1;min-width:180px;background:#211632;border:1px solid #514064;color:white;padding:16px 18px;border-radius:30px;font-size:16px}
+button{border:0;border-radius:28px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-weight:800;padding:14px 22px;font-size:15px;cursor:pointer}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.chips button{background:#2b1c40;border:1px solid #49345f;padding:10px 15px}
+.status{color:var(--muted);padding:14px 0;min-height:28px}.notice,.empty{border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--muted);font-size:13px;margin-top:18px}
+.track{padding:12px;display:flex;gap:12px;align-items:center}.track img{width:82px;height:82px;border-radius:12px;object-fit:cover;background:#2a1b3d;flex-shrink:0}.track-info{min-width:0;flex:1}.track-info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.actions a{font-size:12px;color:#f1d7ff;text-decoration:none;border:1px solid #6d4a89;border-radius:20px;padding:6px 10px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#160e25f5;border-top:1px solid var(--line);padding:12px max(18px,calc((100% - 1120px)/2));display:flex;gap:12px;align-items:center}.player img{width:48px;height:48px;border-radius:9px;object-fit:cover}.playing{flex:1;min-width:0}.playing strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playing span{color:var(--muted);font-size:12px}.player audio{width:min(44%,360px)}
+@media(max-width:600px){header{padding:18px 20px}.tag{display:none}.player{flex-wrap:wrap}.player audio{width:100%}.artist-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.track-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">AFRO MUSIC <span>odio</span></div><div class="tag">Découvre les sons qui te ressemblent</div></header>
+<main>
+<div class="hero"><div class="eyebrow">LE SON DE L'AFRIQUE</div><h1>Ta musique.<br><span style="color:#c66aff">Ton univers.</span></h1><p>Découvre des artistes, recherche des titres et écoute les aperçus disponibles dans le catalogue Apple.</p></div>
+<section><h2>Artistes à découvrir</h2><div id="artists" class="artist-grid"><div class="empty">Chargement des artistes…</div></div><div id="artistStatus" class="status"></div></section>
+<section><h2>Rechercher une musique</h2><div class="searchbox"><input id="query" type="search" placeholder="Nom d'un artiste ou d'une chanson…"><button id="searchBtn">Rechercher</button></div>
+<div class="chips"><button data-q="zouglou">Zouglou</button><button data-q="coupé décalé">Coupé-décalé</button><button data-q="rap ivoire">Rap ivoire</button><button data-q="afrobeat">Afrobeat</button><button data-q="amapiano">Amapiano</button><button data-q="gospel africain">Gospel africain</button></div>
+<div id="status" class="status">Entre un artiste ou un titre pour commencer.</div><div id="results" class="track-grid"></div></section>
+<div class="notice"><b>À propos des extraits</b><br>Les pochettes et aperçus Apple servent à présenter les contenus avec un lien vers Apple Music. Les aperçus ne sont pas des chansons complètes. Aucun téléchargement de fichier musical n'est proposé.</div>
+</main>
+<div class="player"><img id="playerArt" alt="" src=""><div class="playing"><strong id="playerTitle">Aucun extrait en lecture</strong><span id="playerArtist">AFRO MUSIC odio · Catalogue Apple</span></div><audio id="audio" controls preload="none"></audio></div>
+<script>
+const $=s=>document.querySelector(s), artistsBox=$('#artists'),resultsBox=$('#results'),statusBox=$('#status'),audio=$('#audio');
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function artwork(url){return url?url.replace('100x100bb','300x300bb'):'';}
+let jsonpCounter=0;
+function appleSearch(term,entity='song',limit=18,country='US'){
+ return new Promise((resolve,reject)=>{
+  const callback='afroAppleCallback'+(++jsonpCounter);
+  const params=new URLSearchParams({term,media:'music',entity,limit:String(limit),country,callback});
+  const script=document.createElement('script');script.src='https://itunes.apple.com/search?'+params.toString();
+  const timer=setTimeout(()=>finish(new Error('Délai dépassé')),12000);
+  function finish(err,data){clearTimeout(timer);delete window[callback];script.remove();err?reject(err):resolve(data.results||[]);}
+  window[callback]=data=>finish(null,data);
+  script.onerror=()=>finish(new Error('Connexion au catalogue impossible'));
+  document.head.appendChild(script);
+ });
+}
+async function searchApple(term,entity='song',limit=18){
+ let results=await appleSearch(term,entity,limit,'CI').catch(()=>[]);
+ if(!results.length) results=await appleSearch(term,entity,limit,'US');
+ return results;
+}
+function renderArtists(items){
+ const seen=new Set(),cards=items.filter(x=>x.artistName&&x.artworkUrl100&&!seen.has(x.artistName.toLowerCase())&&seen.add(x.artistName.toLowerCase())).slice(0,8);
+ if(!cards.length){artistsBox.innerHTML='<div class="empty">Aucun visuel disponible pour le moment. Utilise la recherche ci-dessous.</div>';return;}
+ artistsBox.innerHTML=cards.map(x=>`<article class="artist"><img loading="lazy" src="${esc(artwork(x.artworkUrl100))}" alt="Visuel associé à ${esc(x.artistName)}"><div><strong>${esc(x.artistName)}</strong><span class="small">Découvrir ses titres</span><div style="margin-top:9px"><button style="padding:8px 12px;font-size:12px" data-artist="${esc(x.artistName)}">Voir ses titres</button></div></div></article>`).join('');
+ artistsBox.querySelectorAll('[data-artist]').forEach(b=>b.addEventListener('click',()=>search(b.dataset.artist)));
+}
+async function loadArtists(){
+ const names=['Magic System','Didi B','Josey','Serge Beynaud','KS Bloom'];
+ try{const groups=await Promise.all(names.map(n=>searchApple(n,'song',4).catch(()=>[])));renderArtists(groups.flat());}
+ catch(e){artistsBox.innerHTML='<div class="empty">Les visuels ne sont pas disponibles pour le moment.</div>';}
+}
+function playTrack(x){
+ if(!x.previewUrl){statusBox.textContent="Aucun extrait n'est proposé pour ce titre. Ouvre-le dans Apple Music.";return;}
+ audio.src=x.previewUrl;audio.play().catch(()=>statusBox.textContent='Appuie sur Lecture dans le lecteur en bas.');
+ $('#playerArt').src=artwork(x.artworkUrl100)||'';$('#playerTitle').textContent=x.trackName||'Extrait';$('#playerArtist').textContent=x.artistName||'';
+}
+async function search(term){
+ term=(term||'').trim();if(!term){statusBox.textContent='Écris un artiste ou un titre.';return;}
+ $('#query').value=term;resultsBox.innerHTML='';statusBox.textContent='Recherche en cours…';
+ try{
+  const items=await searchApple(term,'song',24);
+  if(!items.length){statusBox.textContent='Aucun résultat trouvé. Essaie un autre nom.';return;}
+  statusBox.textContent=items.length+' résultat(s). Les extraits dépendent de leur disponibilité.';
+  resultsBox.innerHTML=items.map((x,i)=>`<article class="track"><img loading="lazy" src="${esc(artwork(x.artworkUrl100))}" alt=""><div class="track-info"><strong>${esc(x.trackName||'Titre inconnu')}</strong><div class="small">${esc(x.artistName||'Artiste inconnu')} · ${esc(x.collectionName||'')}</div><div class="actions">${x.previewUrl?`<a href="#" data-play="${i}">Écouter l'extrait</a>`:''}<a href="${esc(x.trackViewUrl||x.collectionViewUrl||'https://music.apple.com/')}" target="_blank" rel="noopener">Ouvrir dans Apple Music</a></div></div></article>`).join('');
+  resultsBox.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();playTrack(items[Number(b.dataset.play)]);}));
+ }catch(e){statusBox.textContent='Impossible de joindre le catalogue Apple. Vérifie ta connexion et réessaie.';}
+}
+$('#searchBtn').addEventListener('click',()=>search($('#query').value));
+$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')search($('#query').value)});
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>search(b.dataset.q)));
+loadArtists();
+</script></body></html>
